@@ -3,103 +3,111 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mizo Chat</title>
+<title>MizoChat</title>
+<meta name="theme-color" content="#00a884">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#ece5dd;height:100vh;display:flex;flex-direction:column}
-.top{background:#075e54;color:white;padding:12px 15px;display:flex;justify-content:space-between}
-.chatlist{flex:1;overflow-y:auto;background:white}
-.user{display:flex;padding:12px;border-bottom:1px solid #eee;cursor:pointer;gap:12px;align-items:center}
-.user img{width:50px;height:50px;border-radius:50%}
-.chatbox{display:none;flex:1;flex-direction:column;background:#ece5dd}
-.chatheader{background:#075e54;color:white;padding:10px;display:flex;gap:10px;align-items:center}
-.chatheader button{background:none;border:none;color:white;font-size:22px}
-.msgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:80%;padding:8px 12px;border-radius:8px}
-.me{background:#dcf8c6;align-self:flex-end}
-.other{background:white;align-self:flex-start}
-.inputbar{display:flex;padding:8px;background:white;gap:8px}
-.inputbar input{flex:1;padding:12px;border-radius:25px;border:1px solid #ddd;outline:none}
-.inputbar button{background:#075e54;color:white;border:none;width:45px;height:45px;border-radius:50%;font-size:20px}
-#login{position:fixed;inset:0;background:#075e54;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:15px;color:white;padding:20px;text-align:center;z-index:99}
-#login input{padding:12px;width:90%;max-width:300px;border-radius:8px;border:none}
-#login button{padding:12px 30px;background:#25d366;border:none;border-radius:8px;font-weight:bold}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b141a;color:#e9edef;max-width:480px;margin:auto;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{padding:14px 16px 6px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top h1{font-size:26px}
+.search{background:#202c33;border-radius:25px;padding:11px 14px;margin:12px 0;display:flex;gap:10px;color:#8696a0}
+.filters{display:flex;gap:8px;padding-bottom:8px;overflow-x:auto}
+.f{padding:7px 14px;background:#202c33;border-radius:20px;font-size:13px;white-space:nowrap;cursor:pointer}
+.f.on{background:#00a884;color:#06281f;font-weight:bold}
+.content{flex:1;overflow-y:auto;padding-bottom:95px}
+.chat{display:flex;gap:12px;padding:12px 16px;cursor:pointer}
+.chat:active{background:#1f2c34}
+.av{width:52px;height:52px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff}
+.info{flex:1;border-bottom:1px solid #222d34;padding-bottom:12px;min-width:0}
+.name{font-size:16px}.time{font-size:12px;color:#8696a0}
+.msg{font-size:13px;color:#8696a0;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{padding:16px 16px 6px;font-size:20px}
+.stRow{display:flex;gap:14px;overflow-x:auto;padding:8px 16px}
+.stItem{text-align:center;width:68px;flex-shrink:0;cursor:pointer}
+.stC{width:62px;height:62px;border-radius:50%;border:3px solid #00a884;padding:2px;position:relative}
+.stC div{width:100%;height:100%;border-radius:50%;background:#374045;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
+.stC img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.plus{position:absolute;bottom:0;right:0;background:#00a884;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:#000;border:2px solid #0b141a}
+.stN{font-size:12px;margin-top:5px}
+.callTop{display:flex;gap:14px;overflow-x:auto;padding:12px 16px}
+.callTop div{text-align:center;flex-shrink:0;width:68px;cursor:pointer}
+.cBtn{width:64px;height:64px;border-radius:50%;background:#202c33;display:flex;align-items:center;justify-content:center;font-size:26px;margin:auto}
+.cBtn.green{background:#00a884}
+.callTop p{font-size:12px;margin-top:8px;color:#aebac1}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#0b141a;border-top:1px solid #1f2c34;display:flex;padding:6px 0 12px;z-index:10}
+.nav{flex:1;text-align:center;font-size:12px;color:#aebac1;cursor:pointer}
+.nav.active{color:#fff}.nav .pill{background:#00a88433;color:#00a884;padding:4px 24px;border-radius:20px;display:inline-block;font-size:20px}.nav span{font-size:22px}
+.fab{position:fixed;bottom:88px;right:16px;background:#00a884;width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;z-index:20;cursor:pointer}
+#chatRoom{display:none;flex-direction:column;height:100vh}
+.cHead{background:#202c33;padding:10px;display:flex;align-items:center;gap:12px}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:82%;padding:9px 11px;border-radius:10px;font-size:14px;line-height:1.4;word-break:break-word}
+.bub img{max-width:100%;border-radius:8px;margin-top:5px}
+.me{background:#005c4b;align-self:flex-end}.ot{background:#202c33;align-self:flex-start}
+.bub small{display:block;font-size:10px;color:#8696a0;text-align:right;margin-top:4px}
+.inBar{display:flex;gap:8px;padding:8px;align-items:center}
+.inBar input{flex:1;background:#202c33;border:none;outline:none;color:#fff;padding:13px 15px;border-radius:25px}
+.sendB{background:#00a884;width:46px;height:46px;border-radius:50%;border:none;font-size:20px;cursor:pointer}
+.iconBtn{font-size:22px;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modalBox{background:#1f2c34;width:100%;max-width:400px;border-radius:16px;padding:20px}
+.modalBox input,.modalBox textarea{width:100%;background:#0b141a;border:1px solid #374045;color:#fff;padding:12px;border-radius:10px;margin-bottom:10px;outline:none}
+.btn{background:#00a884;border:none;color:#000;font-weight:bold;padding:12px;border-radius:10px;width:100%;cursor:pointer;font-size:15px}
+.btn2{background:#374045;color:#fff;border:none;padding:12px;border-radius:10px;width:100%;cursor:pointer;margin-top:8px}
+#callScreen{display:none;position:fixed;inset:0;background:#0b141a;z-index:200;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.callAv{width:120px;height:120px;border-radius:50%;background:#00a884;display:flex;align-items:center;justify-content:center;font-size:60px;margin-bottom:20px}
+.callBtns{display:flex;gap:30px;margin-top:40px}
+.cb{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer}
+.cb.red{background:#ff3b30}.cb.green{background:#00a884}.cb.gray{background:#374045}
+.empty{padding:50px 20px;text-align:center;color:#8696a0}
+.empty div{font-size:55px;margin-bottom:12px}
+.downloadBanner{background:#00a884;color:#06281f;padding:10px 14px;margin:0 16px 10px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:bold;cursor:pointer}
 </style>
 </head>
 <body>
-<div class="top"><h2>💬 Mizo Chat</h2><span id="myNameShow"></span></div>
-<div class="chatlist" id="chatlist"></div>
-<div class="chatbox" id="chatbox">
-<div class="chatheader"><button onclick="back()">←</button><b id="chatWith">Chat</b></div>
-<div class="msgs" id="msgs"></div>
-<div class="inputbar"><input id="msgInput" placeholder="Message type rawh..."><button onclick="sendMsg()">➤</button></div>
+<div id="mainApp" style="display:flex;flex-direction:column;height:100vh;width:100%">
+<header><div class="top"><h1 id="title">MizoChat</h1><div>🔍 ⋮</div></div>
+<div class="search">🔍 <span>Ask Meta AI or Search</span></div>
+<div class="downloadBanner" onclick="downloadApp()">📲 Mizochat DOWNLOAD rawh <span>INSTALL →</span></div>
+<div class="filters" id="filters"><div class="f on" onclick="setF('all',this)">All</div><div class="f" onclick="setF('unread',this)">Unread</div><div class="f" onclick="setF('fav',this)">Favorites</div><div class="f" onclick="setF('groups',this)">Groups</div><div class="f" onclick="setF('personal',this)">Mimal</div></div>
+</header>
+<div class="content" id="pChats"></div>
+<div class="content" id="pUpdates" style="display:none"></div>
+<div class="content" id="pComm" style="display:none"></div>
+<div class="content" id="pCalls" style="display:none"></div>
+<div class="fab" id="fab" onclick="fabAction()">✏️</div>
+<div class="bottom">
+<div class="nav active" onclick="show('Chats',this)"><div class="pill"><span>💬</span></div><br>Chats</div>
+<div class="nav" onclick="show('Updates',this)"><span>◎</span><br>Updates</div>
+<div class="nav" onclick="show('Comm',this)"><span>👥</span><br>Communities</div>
+<div class="nav" onclick="show('Calls',this)"><span>📞</span><br>Calls</div>
 </div>
-<div id="login"><h1>💬 Mizo Chat</h1><p>Mizo te inbiakna - Nuaikhat tan!</p><input id="nameInput" placeholder="I hming dah rawh..."><button onclick="login()">LUT RAWH</button></div>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyBH0QtlJYo7UsDDncVsycrxDbzMqfjaZos",
-  authDomain: "mizochat-cae1a.firebaseapp.com",
-  databaseURL: "https://mizochat-cae1a-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "mizochat-cae1a",
-  storageBucket: "mizochat-cae1a.firebasestorage.app",
-  messagingSenderId: "1001623177900",
-  appId: "1:1001623177900:web:f15341ab74d109574aed09",
-  measurementId: "G-FFKQFW3K3X"
-};
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
-let myName = localStorage.getItem("mizoName") || "";
-let currentChat = "Mizo Group";
-if(myName){ document.getElementById("login").style.display="none"; document.getElementById("myNameShow").innerText=myName; }
-window.login = function(){
-  let n = document.getElementById("nameInput").value;
-  if(!n) return alert("Hming dah rawh!");
-  myName=n; localStorage.setItem("mizoName",n);
-  document.getElementById("login").style.display="none";
-  document.getElementById("myNameShow").innerText=n;
-}
-const users = [
-  {name:"Mizo Group", img:"https://i.pravatar.cc/100?img=12", last:"Mizo zawng zawng tan"},
-  {name:"Aizawl Group", img:"https://i.pravatar.cc/100?img=32", last:"Aizawl mipui"},
-  {name:"Lunglei Group", img:"https://i.pravatar.cc/100?img=45", last:"Lunglei mipui"},
-  {name:"Champhai Group", img:"https://i.pravatar.cc/100?img=5", last:"Champhai mipui"}
-];
-function loadUsers(){
-  let list=document.getElementById("chatlist"); list.innerHTML="";
-  users.forEach(u=>{ list.innerHTML+=`<div class="user" onclick="openChat('${u.name}')"><img src="${u.img}"><div><b>${u.name}</b><p>${u.last}</p></div></div>`; });
-}
-loadUsers();
-window.openChat = function(name){
-  currentChat=name;
-  document.getElementById("chatWith").innerText=name;
-  document.getElementById("chatlist").style.display="none";
-  document.querySelector(".top").style.display="none";
-  document.getElementById("chatbox").style.display="flex";
-  document.getElementById("msgs").innerHTML="";
-  const r = ref(db, "chats/"+name);
-  onChildAdded(r, (snap)=>{
-    let d=snap.val();
-    let div=document.createElement("div");
-    div.className="msg "+(d.sender===myName?"me":"other");
-    div.innerHTML=`<b style="font-size:11px;color:#075e54">${d.sender}</b><br>${d.text}`;
-    document.getElementById("msgs").appendChild(div);
-    document.getElementById("msgs").scrollTop=99999;
-  });
-}
-window.back = function(){
-  document.getElementById("chatbox").style.display="none";
-  document.getElementById("chatlist").style.display="block";
-  document.querySelector(".top").style.display="flex";
-}
-window.sendMsg = function(){
-  let t=document.getElementById("msgInput").value;
-  if(!t) return;
-  push(ref(db, "chats/"+currentChat), {sender:myName, text:t, time:Date.now()});
-  document.getElementById("msgInput").value="";
-}
-document.getElementById("msgInput").addEventListener("keypress", e=>{ if(e.key==="Enter") sendMsg(); });
-</script>
-</body>
-</html>
+</div>
+<div id="chatRoom"><div class="cHead"><span onclick="closeChat()" style="font-size:22px;cursor:pointer">←</span><div class="av" id="rAv" style="background:#00a884">M</div><div style="flex:1"><b id="rName">MizoChat</b><br><small style="color:#8696a0" id="rSub">online</small></div><span style="font-size:22px;cursor:pointer" onclick="startCall(true)">📹</span><span style="font-size:22px;cursor:pointer" onclick="startCall(false)">📞</span></div><div class="msgs" id="msgs"></div><div class="inBar"><label class="iconBtn">📎<input type="file" id="fileIn" accept="image/*" style="display:none" onchange="sendImage(event)"></label><input id="msgIn" placeholder="Message"><button class="sendB" onclick="sendMsg()">➤</button></div></div>
+<div class="modal" id="modalAdd"><div class="modalBox"><h3 id="modalTitle">Mi thar belh</h3><input id="addName" placeholder="Hming - entirnan: Lalnunmawia"><input id="addPhone" placeholder="Phone number (duh chuan)"><button class="btn" onclick="saveAdd()">Belta / Siam</button><button class="btn2" onclick="closeModal()">Cancel</button></div></div>
+<div class="modal" id="modalStatus"><div class="modalBox"><h3>Status post rawh</h3><textarea id="statusText" placeholder="Enge i ngaihtuah? ..."></textarea><input type="file" id="statusImg" accept="image/*"><button class="btn" onclick="saveStatus()">Post Status</button><button class="btn2" onclick="closeModal()">Cancel</button></div></div>
+<div id="callScreen"><div class="callAv" id="callAv">🧑</div><h2 id="callName">MizoChat</h2><p id="callStatus" style="color:#8696a0;margin-top:8px">Calling... 📞</p><div class="callBtns"><div class="cb gray">🎤</div><div class="cb red" onclick="endCall()">📞</div><div class="cb green" onclick="acceptCall()">📞</div><div class="cb gray">📹</div></div><p style="margin-top:20px;color:#8696a0;font-size:13px">MizoChat Call</p></div>
+<script>
+let myName=localStorage.getItem('mizoName')||''; if(!myName){myName=prompt('I hming ziak rawh:')||'Patea'; localStorage.setItem('mizoName',myName);}
+let contacts = JSON.parse(localStorage.getItem('mizoContacts')||'[]');
+let myGroups = JSON.parse(localStorage.getItem('mizoMyGroups')||'[]');
+let myStatus = JSON.parse(localStorage.getItem('mizoStatus')||'[]');
+let myCalls = JSON.parse(localStorage.getItem('mizoCalls')||'[]');
+let allChats = [];
+let cur='', filt='all', addMode='person';
+function getAll(){ return [...contacts.map(c=>({name:c.name,e:'👤',c:'#607d8b',last:'Mimal chat - biak tan rawh',time:'Now',un:0,t:'personal',members:'Mimal'})), ...myGroups.map(g=>({name:g.name,e:'👥',c:'#00a884',last:'Group thar',time:'Now',un:0,t:'groups',members:'Mi tam tak'}))]; }
+function renderChats(){let l=getAll().filter(g=>filt==='all'||g.t===filt); if(l.length==0){document.getElementById('pChats').innerHTML=`<div class="empty"><div>💬</div><b style="color:#e9edef;font-size:18px">Chat la awm lo</b><br><br>Nangman i siam ve mai ang!<br><br><button onclick="openAdd('person')" style="background:#00a884;border:none;padding:12px 20px;border-radius:20px;font-weight:bold;cursor:pointer">+ Mimal belh</button><br><br><button onclick="openAdd('group')" style="background:#202c33;color:#fff;border:none;padding:12px 20px;border-radius:20px;cursor:pointer">+ Group siam</button></div>`; return;} document.getElementById('pChats').innerHTML=l.map(g=>`<div class="chat" onclick="openChat('${g.name}','${g.e}','${g.c}','${g.members}')"><div class="av" style="background:${g.c}">${g.e}</div><div class="info"><div style="display:flex;justify-content:space-between"><span class="name">${g.name}</span><span class="time">${g.time}</span></div><div class="msg">${g.last}</div></div></div>`).join('') + `<div style="padding:16px;text-align:center"><button onclick="openAdd('person')" style="background:#202c33;color:#fff;border:none;padding:10px 16px;border-radius:20px;margin:4px;cursor:pointer">+ Mimal belh</button><button onclick="openAdd('group')" style="background:#00a884;color:#000;border:none;padding:10px 16px;border-radius:20px;margin:4px;font-weight:bold;cursor:pointer">+ Group siam</button></div>`;}
+function renderUpdates(){let st = myStatus.map((s,i)=>`<div class="stItem" onclick="alert('Status: ${s.text}')"><div class="stC"><div>${s.img?`<img src="${s.img}">`:'📝'}</div></div><div class="stN">Ka status ${i+1}</div></div>`).join(''); document.getElementById('pUpdates').innerHTML=`<div class="sec">Status</div><div class="stRow"><div class="stItem" onclick="openStatus()"><div class="stC"><div>😊</div><div class="plus">+</div></div><div class="stN">My status</div></div>${st}</div>${myStatus.length==0?`<div class="empty"><div>◎</div>Status la awm lo.<br>My status ah + hmet la, i status post rawh!</div>`:''}<div class="sec">Mizo Channels</div><div class="empty"><div>📰</div>Channel la awm lo.<br>Nangman i siam thei ang!</div>`;}
+function renderCalls(){document.getElementById('pCalls').innerHTML=`<div class="callTop"><div onclick="alert('Mi thlang la call rawh!')"><div class="cBtn">📞</div><p>Call</p></div><div><div class="cBtn">📅</div><p>Schedule</p></div><div onclick="alert('Keypad')"><div class="cBtn">⌨️</div><p>Keypad</p></div><div><div class="cBtn green">👤</div><p>Mi belh</p></div><div><div class="cBtn">👥</div><p>Group</p></div></div><div class="sec">Recent</div>${myCalls.length==0?`<div class="empty"><div>📞</div>Call la awm lo.<br>Mi belh la, call chhin rawh!</div>`: myCalls.map(c=>`<div class="chat" onclick="startCall(false,'${c.name}')"><div class="av" style="background:#607d8b">👤</div><div class="info"><div style="display:flex;justify-content:space-between"><span class="name">${c.name}</span><span style="font-size:22px">📞</span></div><div class="msg">${c.time}</div></div></div>`).join('')}`;}
+function renderComm(){let gs=getAll().filter(g=>g.t==='groups'); document.getElementById('pComm').innerHTML=`<div class="sec">Communities</div>${gs.length==0?`<div class="empty"><div>👥</div>Community la awm lo.<br>Nangman i siam ve mai ang!</div><div style="padding:0 16px 16px;text-align:center"><button onclick="openAdd('group')" style="background:#00a884;border:none;padding:12px 20px;border-radius:20px;font-weight:bold;cursor:pointer">+ Group thar siam</button></div>`: gs.map(g=>`<div class="chat" onclick="openChat('${g.name}','${g.e}','${g.c}','${g.members}')"><div class="av" style="background:${g.c}">${g.e}</div><div class="info"><div style="display:flex;justify-content:space-between"><span class="name">${g.name}</span><span class="time">${g.time}</span></div><div class="msg">${g.members} • ${g.last}</div></div></div>`).join('')}`;}
+function show(p,el){['Chats','Updates','Comm','Calls'].forEach(x=>document.getElementById('p'+x).style.display=x===p?'block':'none'); document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active')); el.classList.add('active'); document.getElementById('title').innerText=p==='Chats'?'MizoChat':p; document.getElementById('filters').style.display=p==='Chats'?'flex':'none'; let fab=document.getElementById('fab'); fab.innerHTML=p==='Calls'?'📞':p==='Updates'?'📷':'✏️';}
+function setF(f,el){filt=f; document.querySelectorAll('.f').forEach(t=>t.classList.remove('on')); el.classList.add('on'); renderChats();}
+function fabAction(){let curPage=document.querySelector('.nav.active').innerText; if(curPage.includes('Updates')) openStatus(); else if(curPage.includes('Calls')) alert('Mi thlang la call rawh!'); else openAdd('person');}
+function openAdd(mode){addMode=mode; document.getElementById('modalTitle').innerText=mode==='group'?'Group thar siam - Mi tam tak':'Mimal thar belh - Mi 1 biakna'; document.getElementById('modalAdd').style.display='flex';}
+function saveAdd(){let n=document.getElementById('addName').value.trim(); if(!n){alert('Hming ziak rawh!');return;} if(addMode==='group'){myGroups.push({name:n}); localStorage.setItem('mizoMyGroups',JSON.stringify(myGroups));} else {contacts.push({name:n}); localStorage.setItem('mizoContacts',JSON.stringify(contacts));} document.getElementById('addName').value=''; closeModal(); renderChats(); renderComm(); alert(n+' a siam fel a ni!'); openChat(n,'👤','#607d8b','Mimal');}
+function openStatus(){document.getElementById('modalStatus').style.display='flex';}
+function saveStatus(){let t=document.getElementById('statusText').value; let f=document.getElementById('statusImg').files[0]; if(!t && !f){alert('Status ziak emaw thlalak thlang rawh!');return;} if(f){let r=new FileReader(); r.onload=e=>{myStatus.push({text:t,img:e.target.result}); localStorage.setItem('mizoStatus',JSON.stringify(myStatus)); finishStatus();}; r.readAsDataURL(f);} else {myStatus.push({text:t,img:''}); localStorage.setItem('mizoStatus',JSON.stringify(myStatus)); finishStatus();}}
+function finishStatus(){document.getElementById('statusText').value=''; closeModal(); renderUpdates(); alert('Status post fel! 🎉');}
+function closeModal(){document.querySelectorAll('.modal').forEach(m=>m.style.display='none');}
+function openChat(n,e,c,sub){cur=n; document.getElementById('mainApp').style.display='none'; document.getElementById('chatRoom').style
