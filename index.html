@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mizo Chat</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#ece5dd;height:100vh;display:flex;flex-direction:column}
+.top{background:#075e54;color:white;padding:12px 15px;display:flex;justify-content:space-between}
+.chatlist{flex:1;overflow-y:auto;background:white}
+.user{display:flex;padding:12px;border-bottom:1px solid #eee;cursor:pointer;gap:12px;align-items:center}
+.user img{width:50px;height:50px;border-radius:50%}
+.chatbox{display:none;flex:1;flex-direction:column;background:#ece5dd}
+.chatheader{background:#075e54;color:white;padding:10px;display:flex;gap:10px;align-items:center}
+.chatheader button{background:none;border:none;color:white;font-size:22px}
+.msgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:80%;padding:8px 12px;border-radius:8px}
+.me{background:#dcf8c6;align-self:flex-end}
+.other{background:white;align-self:flex-start}
+.inputbar{display:flex;padding:8px;background:white;gap:8px}
+.inputbar input{flex:1;padding:12px;border-radius:25px;border:1px solid #ddd;outline:none}
+.inputbar button{background:#075e54;color:white;border:none;width:45px;height:45px;border-radius:50%;font-size:20px}
+#login{position:fixed;inset:0;background:#075e54;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:15px;color:white;padding:20px;text-align:center;z-index:99}
+#login input{padding:12px;width:90%;max-width:300px;border-radius:8px;border:none}
+#login button{padding:12px 30px;background:#25d366;border:none;border-radius:8px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="top"><h2>💬 Mizo Chat</h2><span id="myNameShow"></span></div>
+<div class="chatlist" id="chatlist"></div>
+<div class="chatbox" id="chatbox">
+<div class="chatheader"><button onclick="back()">←</button><b id="chatWith">Chat</b></div>
+<div class="msgs" id="msgs"></div>
+<div class="inputbar"><input id="msgInput" placeholder="Message type rawh..."><button onclick="sendMsg()">➤</button></div>
+</div>
+<div id="login"><h1>💬 Mizo Chat</h1><p>Mizo te inbiakna - Nuaikhat tan!</p><input id="nameInput" placeholder="I hming dah rawh..."><button onclick="login()">LUT RAWH</button></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyBH0QtlJYo7UsDDncVsycrxDbzMqfjaZos",
+  authDomain: "mizochat-cae1a.firebaseapp.com",
+  databaseURL: "https://mizochat-cae1a-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "mizochat-cae1a",
+  storageBucket: "mizochat-cae1a.firebasestorage.app",
+  messagingSenderId: "1001623177900",
+  appId: "1:1001623177900:web:f15341ab74d109574aed09",
+  measurementId: "G-FFKQFW3K3X"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+let myName = localStorage.getItem("mizoName") || "";
+let currentChat = "Mizo Group";
+if(myName){ document.getElementById("login").style.display="none"; document.getElementById("myNameShow").innerText=myName; }
+window.login = function(){
+  let n = document.getElementById("nameInput").value;
+  if(!n) return alert("Hming dah rawh!");
+  myName=n; localStorage.setItem("mizoName",n);
+  document.getElementById("login").style.display="none";
+  document.getElementById("myNameShow").innerText=n;
+}
+const users = [
+  {name:"Mizo Group", img:"https://i.pravatar.cc/100?img=12", last:"Mizo zawng zawng tan"},
+  {name:"Aizawl Group", img:"https://i.pravatar.cc/100?img=32", last:"Aizawl mipui"},
+  {name:"Lunglei Group", img:"https://i.pravatar.cc/100?img=45", last:"Lunglei mipui"},
+  {name:"Champhai Group", img:"https://i.pravatar.cc/100?img=5", last:"Champhai mipui"}
+];
+function loadUsers(){
+  let list=document.getElementById("chatlist"); list.innerHTML="";
+  users.forEach(u=>{ list.innerHTML+=`<div class="user" onclick="openChat('${u.name}')"><img src="${u.img}"><div><b>${u.name}</b><p>${u.last}</p></div></div>`; });
+}
+loadUsers();
+window.openChat = function(name){
+  currentChat=name;
+  document.getElementById("chatWith").innerText=name;
+  document.getElementById("chatlist").style.display="none";
+  document.querySelector(".top").style.display="none";
+  document.getElementById("chatbox").style.display="flex";
+  document.getElementById("msgs").innerHTML="";
+  const r = ref(db, "chats/"+name);
+  onChildAdded(r, (snap)=>{
+    let d=snap.val();
+    let div=document.createElement("div");
+    div.className="msg "+(d.sender===myName?"me":"other");
+    div.innerHTML=`<b style="font-size:11px;color:#075e54">${d.sender}</b><br>${d.text}`;
+    document.getElementById("msgs").appendChild(div);
+    document.getElementById("msgs").scrollTop=99999;
+  });
+}
+window.back = function(){
+  document.getElementById("chatbox").style.display="none";
+  document.getElementById("chatlist").style.display="block";
+  document.querySelector(".top").style.display="flex";
+}
+window.sendMsg = function(){
+  let t=document.getElementById("msgInput").value;
+  if(!t) return;
+  push(ref(db, "chats/"+currentChat), {sender:myName, text:t, time:Date.now()});
+  document.getElementById("msgInput").value="";
+}
+document.getElementById("msgInput").addEventListener("keypress", e=>{ if(e.key==="Enter") sendMsg(); });
+</script>
+</body>
+</html>
